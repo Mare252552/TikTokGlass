@@ -65,20 +65,34 @@ static char gestureKey, launcherKey;
         for (UIWindow *window in self.windows) {
             [self installSettingsEntry:window]; if (!enabled) continue;
             NSMutableArray<UIView *> *queue=[NSMutableArray arrayWithObject:window];NSUInteger cursor=0;
+            UIView *dockHost=nil;
+            NSArray<UIView *> *dockButtons=nil;
+            NSInteger dockScore=NSIntegerMin;
             // Bounded, breadth-first traversal. Existing overlays get restored if no longer matched.
             while (cursor<queue.count && cursor<2500) {
                 UIView *view=queue[cursor++];
                 if (view.hidden || view.alpha<0.05 || TGIsOwnedView(view) || [view isKindOfClass:UIVisualEffectView.class]) continue;
                 if ([view isKindOfClass:NSClassFromString(@"WKWebView")]) continue;
                 NSArray *buttons=TGTabButtons(view);
-                if (buttons) {if([settings enabled:@"tabBar"]) [glass applyToTabBar:view buttons:buttons];continue;}
-                if ([view isKindOfClass:UITabBar.class]) {if([settings enabled:@"tabBar"]) [glass applyToNativeBar:view];continue;}
+                BOOL nativeTabBar=[view isKindOfClass:UITabBar.class];
+                if (buttons || nativeTabBar) {
+                    CGRect frame=[view convertRect:view.bounds toView:window];
+                    NSUInteger count=buttons ? buttons.count : ((UITabBar *)view).items.count;
+                    if ([settings enabled:@"tabBar"] && count>=2 && frame.size.width>=window.bounds.size.width*.45 &&
+                        CGRectGetMidY(frame)>=window.bounds.size.height*.72 && CGRectIntersectsRect(frame,window.bounds)) {
+                        UIView *hit=[window hitTest:CGPointMake(CGRectGetMidX(frame),CGRectGetMidY(frame)) withEvent:nil];
+                        NSInteger score=(hit && [hit isDescendantOfView:view] ? 100 : 0) + (buttons ? 20 : 0) + (count==5 ? 5 : 0);
+                        if(score>dockScore){dockHost=view;dockButtons=buttons;dockScore=score;}
+                    }
+                    continue;
+                }
                 if ([view isKindOfClass:UINavigationBar.class]) {if(![settings enabled:@"sliderOnly"] && [settings enabled:@"navigation"]) [glass applyToNativeBar:view];continue;}
                 NSString *category=TGCategory(view);
                 if (![settings enabled:@"sliderOnly"] && category && [settings enabled:category]) {[glass applyToView:view category:category];continue;}
                 // Copy before appending because effect insertion mutates subviews.
                 if (queue.count<3000) [queue addObjectsFromArray:[view.subviews copy]];
             }
+            if(dockHost) [glass applyToTabBar:dockHost buttons:dockButtons ?: @[]];
         }[glass endPass];
     } @catch (NSException *exception) {
         [TGGlass.shared restoreAll];

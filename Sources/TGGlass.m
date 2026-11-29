@@ -91,6 +91,11 @@ static char stateKey;
 }
 - (void)applyToTabBar:(UIView *)bar buttons:(NSArray<UIView *> *)buttons {
     if (@available(iOS 26.0,*)) {
+        // Retire the previous dock before putting a new one in the same window.
+        if (bar.window) for (TGGlassState *existing in self.states.allObjects) {
+            UIView *other=existing.host;
+            if (existing.floating && other!=bar && other.window==bar.window) [self restore:existing];
+        }
         TGGlassState *s=[self state:bar kind:1];
         if (!s.floating) s.floating=[[TGFloatingBar alloc] initWithHost:bar buttons:buttons];
         [s.floating update];TGRecord(bar,@"floatingTabBar");

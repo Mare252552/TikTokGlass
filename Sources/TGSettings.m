@@ -8,7 +8,7 @@ NSNotificationName const TGPreferencesChanged = @"TikTokGlass.PreferencesChanged
         _defaults=[[NSUserDefaults alloc] initWithSuiteName:@"dev.tiktokglass.preferences"];
         [_defaults registerDefaults:@{@"enabled":@YES,@"tabBar":@YES,@"navigation":@YES,
           @"buttons":@YES,@"comments":@YES,@"search":@YES,@"menus":@YES,
-          @"videoControls":@YES,@"profile":@YES,@"intensity":@0.5,@"debug":@NO,@"barHeight":@62,@"barInset":@18,@"glassOpacity":@1,@"sliderOnly":@YES,@"showTabLabels":@NO,@"dragNavigation":@YES,@"haptics":@YES,@"lensWidth":@0.94,@"lensHeight":@0.58,@"lensCorners":@0.5,@"iconSize":@26,@"iconOffset":@0,@"barBottom":@10,@"elasticity":@1}];
+          @"videoControls":@YES,@"profile":@YES,@"intensity":@0.5,@"debug":@NO,@"barHeight":@62,@"barInset":@18,@"glassOpacity":@1,@"sliderOnly":@YES,@"showTabLabels":@NO,@"dragNavigation":@YES,@"haptics":@YES,@"lensWidth":@0.94,@"lensHeight":@0.58,@"lensCorners":@1,@"iconSize":@26,@"iconOffset":@0,@"barBottom":@10,@"elasticity":@1}];
     } return self;
 }
 - (BOOL)enabled:(NSString *)key { return [self.defaults boolForKey:key]; }
@@ -37,7 +37,7 @@ NSNotificationName const TGPreferencesChanged = @"TikTokGlass.PreferencesChanged
 - (NSArray<NSString *> *)titles { return @[@"Enable TikTokGlass",@"Glass Tab Bar",@"Glass only on slider",@"Show tab labels",@"Drag to select tab",@"Selection haptics",@"Glass Navigation",@"Glass Buttons",@"Glass Comments",@"Glass Search",@"Glass Menus",@"Glass Video Controls",@"Glass Profile",@"Debug Mode"]; }
 - (NSArray *)sliderRows {return @[@[@"intensity",@"Glass tint",@0,@1],@[@"barHeight",@"Bar height",@44,@84],@[@"barInset",@"Side inset / width",@8,@48],@[@"glassOpacity",@"Slider opacity",@0,@1],@[@"lensWidth",@"Capsule width",@0.7,@1.15],@[@"lensHeight",@"Capsule height",@0.4,@0.85],@[@"lensCorners",@"Capsule roundness",@0.1,@1],@[@"iconSize",@"Icon size",@18,@34],@[@"iconOffset",@"Icon vertical offset",@-12,@12],@[@"barBottom",@"Bottom spacing",@0,@30],@[@"elasticity",@"Drag elasticity",@0,@2]];}
 - (void)viewDidLoad {
-    [super viewDidLoad]; self.title=@"TikTokGlass 2.3";
+    [super viewDidLoad]; self.title=@"TikTokGlass 2.4";
     self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:self action:@selector(close)];
 }
 - (void)close { [self dismissViewControllerAnimated:YES completion:nil]; }
