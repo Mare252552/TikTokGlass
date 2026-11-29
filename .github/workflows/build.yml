@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: tiktokglass-${{ github.ref }}
+  group: tiktokglass-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   build:
