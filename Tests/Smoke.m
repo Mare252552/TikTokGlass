@@ -56,8 +56,8 @@ static void Check(BOOL condition,NSString *message) {if(!condition) [NSException
         [glass restoreAll];Check(effect.superview==nil,@"overlay removed");Check([button.backgroundColor isEqual:UIColor.redColor],@"original background restored");
         [passed addObject:@"real glass, idempotence, touch and background restoration"];
         [glass beginPass];[glass applyToTabBar:tab buttons:@[first,second]];[glass endPass];
-        UIVisualEffectView *container=nil;for(UIView *v in tab.subviews) if([v isKindOfClass:UIVisualEffectView.class]) container=(id)v;
-        Check([container.effect isKindOfClass:UIGlassContainerEffect.class],@"real container effect");Check(container.contentView.subviews.count==2,@"two child plates");
+        UIVisualEffectView *container=nil,*active=nil;for(UIView *v in tab.subviews) {if([v.accessibilityIdentifier isEqualToString:@"TikTokGlass.ReferenceDock"])container=(id)v;if([v.accessibilityIdentifier isEqualToString:@"TikTokGlass.ActiveGlass"])active=(id)v;}
+        Check([container.effect isKindOfClass:UIGlassContainerEffect.class],@"real container effect");Check(container.contentView.subviews.count==1,@"rail stays in its own group");Check(active.superview==tab && [active.effect isKindOfClass:UIGlassEffect.class] && !active.userInteractionEnabled,@"independent active lens above icons without intercepting taps");
         Check(first.superview==tab && second.superview==tab,@"host navigation controls not reparented");[glass restoreAll];[passed addObject:@"native container and original tab ownership"];
         TTKTabBar *nativeHost=[[TTKTabBar alloc] initWithFrame:CGRectMake(0,700,393,80)];
         NSMutableArray *five=[NSMutableArray new];
