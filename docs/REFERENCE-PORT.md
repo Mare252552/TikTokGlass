@@ -1,0 +1,11 @@
+# 2.2 reference dock
+
+The user supplied Liquid Glass WPF SDK.zip. Inspected source: LiquidGlassBar.cs, MainWindow.xaml and glass-demo.json. The archive targets Windows .NET 8 WPF, renders custom geometry and uses an HLSL pixel shader. Its DLL and shader cannot be injected into an iOS process. No Windows binaries, demo pages, instructions or build scripts are executed or included in the iOS library.
+
+2.2 re-expresses its capsule proportions, finger-following selection, growing resistance (limit * delta / (resistance + abs(delta))), 4-point pressed growth, nearest-item release and spring return in Objective-C/UIKit. The material itself uses real UIGlassEffect and UIGlassContainerEffect. It does not reproduce the Windows shader, chromatic aberration, green accent or hand-drawn borders. This is an iOS adaptation of the supplied reference, not the original Windows binary or Apple's exact UITabBar animation.
+
+Original TikTok controls, images, text, badges and target/actions stay in their original parents. Tap actions remain the app's actions. Horizontal/vertical drag activates only a validated public UIControl action on release. Non-UIControl private navigation actions are never guessed; their original taps still work, but release-to-activate may be unavailable. Create remains an action rather than a selected page when five controls are present.
+
+Unlike 2.0/2.1, both existing native UITabBar and verified custom TTKTabBar use the same reference dock, and scoped post-layout callbacks reapply the geometry when TikTok lays its controls out. This avoids relying only on the foreground timer. The callback affects adapted host instances; other instances retain their original layout behavior. It is reversible on disabling the tweak. Broad background containers inside the bar are cleared and effect backdrops hidden with restoration, without clearing video surfaces or text/icon elements.
+
+Existing height, side inset/width, opacity and other preferences remain. Triple-tap with three fingers opens settings. UIKit tests cover action forwarding, cancel behavior, nearest-index bounds, rubber resistance, host relayout and restoration. Physical TikTok 47.9.0 layout, rendering, gesture interactions, all-page coverage and performance remain untested. No assertion of a verified on-device fix is made.

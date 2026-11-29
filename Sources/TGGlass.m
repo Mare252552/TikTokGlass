@@ -98,6 +98,7 @@ static char stateKey;
 }
 - (void)applyToNativeBar:(UIView *)bar {
     if (@available(iOS 26.0,*)) {
+        if([bar isKindOfClass:UITabBar.class] && ((UITabBar *)bar).items.count>=2){[self applyToTabBar:bar buttons:@[]];return;}
         TGGlassState *s=[self state:bar kind:2];
         if([bar isKindOfClass:UITabBar.class] && bar.window && bar.superview) {
             UIWindow *window=bar.window;CGFloat h=TGSettings.shared.barHeight,inset=TGSettings.shared.barInset;

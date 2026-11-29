@@ -4,6 +4,13 @@
 #import "TGGlass.h"
 #import "TGSettings.h"
 #import "TGFloatingBar.h"
+#import "TGReferenceMotion.h"
+@interface TGFloatingBar (ReferenceTests)
+- (BOOL)activate:(NSUInteger)index;
+- (void)beginTrackingAt:(CGPoint)point;
+- (void)trackAt:(CGPoint)point;
+- (void)endTrackingAt:(CGPoint)point cancelled:(BOOL)cancelled;
+@end
 #import <stdlib.h>
 @interface TTKTabBar : UIView
 @property(nonatomic,strong) id testButtons;
@@ -57,14 +64,16 @@ static void Check(BOOL condition,NSString *message) {if(!condition) [NSException
         for(NSUInteger i=0;i<5;i++) {UIButton *b=[UIButton buttonWithType:UIButtonTypeSystem];[b setImage:[UIImage systemImageNamed:@"house"] forState:UIControlStateNormal];[b setTitle:@"Fixture" forState:UIControlStateNormal];b.frame=CGRectMake(i*70,0,70,60);[b addTarget:self action:@selector(fixtureAction:) forControlEvents:UIControlEventTouchUpInside];[nativeHost addSubview:b];[five addObject:b];}
         nativeHost.testButtons=five;[self.window.rootViewController.view addSubview:nativeHost];CGRect savedFrame=nativeHost.frame;
         TGFloatingBar *adapter=[[TGFloatingBar alloc] initWithHost:nativeHost buttons:five];[adapter update];
-        UITabBar *systemBar=nil;for(UIView *v in nativeHost.subviews) if([v isKindOfClass:UITabBar.class]) systemBar=(id)v;
-        Check(systemBar.items.count==5,@"real native five-item tab bar");Check(TGTabButtons(nativeHost).count==5,@"original controls remain discoverable");
+        Check(TGTabButtons(nativeHost).count==5,@"all five original controls remain discoverable");
         Check(fabs(nativeHost.frame.origin.x-18)<1 && fabs(nativeHost.frame.size.height-62)<1,@"floating bar insets and height");
-        for(UITabBarItem *item in systemBar.items) [systemBar.delegate tabBar:systemBar didSelectItem:item];
+        for(NSUInteger i=0;i<5;i++) Check([adapter activate:i],@"original action available");
         Check(self.forwardedActions==5,@"all five original actions forwarded exactly once");
+        [adapter beginTrackingAt:CGPointMake(5,31)];[adapter trackAt:CGPointMake(250,80)];[adapter endTrackingAt:CGPointMake(250,80) cancelled:YES];Check(self.forwardedActions==5,@"cancelled drag must not activate a tab");
+        nativeHost.frame=CGRectMake(0,700,393,80);[nativeHost setNeedsLayout];[nativeHost layoutIfNeeded];Check(fabs(nativeHost.frame.origin.x-18)<1,@"dock persists after host relayout");
+        Check(fabs(TGRubber(48,6,48)-3)<.01 && TGNearest(999,350,5)==4,@"reference rubber resistance and nearest-item clamp");
         [adapter restore];Check(CGRectEqualToRect(nativeHost.frame,savedFrame),@"original host geometry restored");
         for(UIView *b in five) Check(b.alpha==1 && !b.hidden,@"original visibility restored");
-        [nativeHost removeFromSuperview];[passed addObject:@"native five-tab forwarding, floating geometry and reversible visibility"];
+        [nativeHost removeFromSuperview];[passed addObject:@"reference drag, cancellation, all five actions, host relayout and restoration"];
         UIButton *counter=[UIButton buttonWithType:UIButtonTypeSystem];counter.frame=CGRectMake(0,0,52,96);[counter setImage:[UIImage systemImageNamed:@"heart"] forState:UIControlStateNormal];[counter setTitle:@"1234567" forState:UIControlStateNormal];[counter layoutIfNeeded];
         [glass beginPass];[glass applyToView:counter category:@"videoControls"];[glass endPass];
         UIVisualEffectView *small=nil;for(UIView *v in counter.subviews) if([v isKindOfClass:UIVisualEffectView.class]) small=(id)v;

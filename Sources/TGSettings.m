@@ -34,7 +34,7 @@ NSNotificationName const TGPreferencesChanged = @"TikTokGlass.PreferencesChanged
 - (NSArray<NSString *> *)keys { return @[@"enabled",@"tabBar",@"navigation",@"buttons",@"comments",@"search",@"menus",@"videoControls",@"profile",@"debug"]; }
 - (NSArray<NSString *> *)titles { return @[@"Enable TikTokGlass",@"Glass Tab Bar",@"Glass Navigation",@"Glass Buttons",@"Glass Comments",@"Glass Search",@"Glass Menus",@"Glass Video Controls",@"Glass Profile",@"Debug Mode"]; }
 - (void)viewDidLoad {
-    [super viewDidLoad]; self.title=@"TikTokGlass 2.1";
+    [super viewDidLoad]; self.title=@"TikTokGlass 2.2";
     self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:self action:@selector(close)];
 }
 - (void)close { [self dismissViewControllerAnimated:YES completion:nil]; }
