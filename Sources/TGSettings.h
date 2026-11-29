@@ -10,6 +10,8 @@ FOUNDATION_EXPORT NSNotificationName const TGPreferencesChanged;
 @property(nonatomic) double barHeight;
 @property(nonatomic) double barInset;
 @property(nonatomic) double glassOpacity;
+- (double)number:(NSString *)key;
+- (void)setNumber:(double)value key:(NSString *)key;
 @end
 @interface TGSettingsController : UITableViewController
 @end

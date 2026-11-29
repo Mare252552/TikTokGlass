@@ -57,7 +57,7 @@ static void Check(BOOL condition,NSString *message) {if(!condition) [NSException
         [passed addObject:@"real glass, idempotence, touch and background restoration"];
         [glass beginPass];[glass applyToTabBar:tab buttons:@[first,second]];[glass endPass];
         UIVisualEffectView *container=nil,*active=nil;for(UIView *v in tab.subviews) {if([v.accessibilityIdentifier isEqualToString:@"TikTokGlass.ReferenceDock"])container=(id)v;if([v.accessibilityIdentifier isEqualToString:@"TikTokGlass.ActiveGlass"])active=(id)v;}
-        Check([container.effect isKindOfClass:UIGlassContainerEffect.class],@"real container effect");Check(container.contentView.subviews.count==1,@"rail stays in its own group");Check(active.superview==tab && [active.effect isKindOfClass:UIGlassEffect.class] && !active.userInteractionEnabled,@"independent active lens above icons without intercepting taps");
+        Check(container.effect==nil,@"rail has no glass material");Check(container.contentView.subviews.count==1 && ((UIVisualEffectView *)container.contentView.subviews[0]).effect==nil,@"only active slider has glass");Check(active.superview==tab && [active.effect isKindOfClass:UIGlassEffect.class] && !active.userInteractionEnabled,@"independent active lens above icons without intercepting taps");
         Check(first.superview==tab && second.superview==tab,@"host navigation controls not reparented");[glass restoreAll];[passed addObject:@"native container and original tab ownership"];
         TTKTabBar *nativeHost=[[TTKTabBar alloc] initWithFrame:CGRectMake(0,700,393,80)];
         NSMutableArray *five=[NSMutableArray new];
