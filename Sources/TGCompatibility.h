@@ -7,4 +7,5 @@ FOUNDATION_EXPORT NSArray<UIView *> * _Nullable TGTabButtons(UIView *view);
 FOUNDATION_EXPORT NSString * _Nullable TGCategory(UIView *view);
 FOUNDATION_EXPORT void TGRecord(UIView *view, NSString *category);
 FOUNDATION_EXPORT NSString *TGDiagnosticReport(void);
+FOUNDATION_EXPORT BOOL TGProtectedScreenVisible(UIWindow *window);
 NS_ASSUME_NONNULL_END

@@ -64,6 +64,7 @@ static char gestureKey, launcherKey;
         BOOL enabled=[settings enabled:@"enabled"] && TGHasGlassAPI() && !UIAccessibilityIsReduceTransparencyEnabled();
         for (UIWindow *window in self.windows) {
             [self installSettingsEntry:window]; if (!enabled) continue;
+            if(TGProtectedScreenVisible(window))continue;
             NSMutableArray<UIView *> *queue=[NSMutableArray arrayWithObject:window];NSUInteger cursor=0;
             UIView *dockHost=nil;
             NSArray<UIView *> *dockButtons=nil;

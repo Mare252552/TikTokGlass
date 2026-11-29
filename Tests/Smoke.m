@@ -10,6 +10,9 @@
 - (void)beginTrackingAt:(CGPoint)point;
 - (void)trackAt:(CGPoint)point;
 - (void)endTrackingAt:(CGPoint)point cancelled:(BOOL)cancelled;
+@property(nonatomic,readonly) UIView *surface;
+@property(nonatomic,readonly) UIView *rail;
+@property(nonatomic,readonly) UIVisualEffectView *lens;
 @end
 #import <stdlib.h>
 @interface TTKTabBar : UIView
@@ -57,9 +60,10 @@ static void Check(BOOL condition,NSString *message) {if(!condition) [NSException
         [passed addObject:@"real glass, idempotence, touch and background restoration"];
         [glass beginPass];[glass applyToTabBar:tab buttons:@[first,second]];[glass endPass];
         UIView *rail=nil;UIVisualEffectView *active=nil;NSUInteger effectCount=0;
-        for(UIView *v in tab.subviews){if([v.accessibilityIdentifier isEqualToString:@"TikTokGlass.ReferenceDock"])rail=v;if([v isKindOfClass:UIVisualEffectView.class]){active=(id)v;effectCount++;}}
+        UIView *surface=nil;for(UIView *v in tab.subviews)if([v.accessibilityIdentifier isEqualToString:@"TikTokGlass.DockSurface"])surface=v;
+        for(UIView *v in surface.subviews){if([v.accessibilityIdentifier isEqualToString:@"TikTokGlass.ReferenceDock"])rail=v;if([v isKindOfClass:UIVisualEffectView.class]){active=(id)v;effectCount++;}}
         Check(rail && ![rail isKindOfClass:UIVisualEffectView.class] && effectCount==1,@"plain rail and exactly one effect view");
-        Check([active.effect isKindOfClass:UIGlassEffect.class] && !active.userInteractionEnabled && [tab.subviews indexOfObject:active]<[tab.subviews indexOfObject:first],@"glass goes behind the original icon controls");
+        Check([active.effect isKindOfClass:UIGlassEffect.class] && !active.userInteractionEnabled && surface.subviews.lastObject==active,@"single native glass lens refracts icon artwork without intercepting taps");
         Check(first.superview==tab && second.superview==tab,@"host navigation controls not reparented");[glass restoreAll];[passed addObject:@"native container and original tab ownership"];
         TTKTabBar *nativeHost=[[TTKTabBar alloc] initWithFrame:CGRectMake(0,700,393,80)];
         NSMutableArray *five=[NSMutableArray new];
@@ -70,12 +74,22 @@ static void Check(BOOL condition,NSString *message) {if(!condition) [NSException
         Check(fabs(nativeHost.frame.origin.x-18)<1 && fabs(nativeHost.frame.size.height-62)<1,@"floating bar insets and height");
         for(NSUInteger i=0;i<5;i++) Check([adapter activate:i],@"original action available");
         Check(self.forwardedActions==5,@"all five original actions forwarded exactly once");
+        UIView *wrapper=[UIView new];UIButton *nested=[UIButton buttonWithType:UIButtonTypeSystem];
+        [nested addTarget:self action:@selector(fixtureAction:) forControlEvents:UIControlEventTouchUpInside];[wrapper addSubview:nested];
+        UIView *secondWrapper=[UIView new];TGFloatingBar *nestedAdapter=[[TGFloatingBar alloc] initWithHost:[UIView new] buttons:@[wrapper,secondWrapper]];
+        Check([nestedAdapter activate:0] && self.forwardedActions==6,@"nested public control activates during slide navigation");[nestedAdapter restore];self.forwardedActions=5;
         [adapter beginTrackingAt:CGPointMake(5,31)];[adapter trackAt:CGPointMake(250,80)];[adapter endTrackingAt:CGPointMake(250,80) cancelled:YES];Check(self.forwardedActions==5,@"cancelled drag must not activate a tab");
+        [adapter beginTrackingAt:CGPointMake(20,31)];[adapter trackAt:CGPointMake(20,-500)];
+        Check(adapter.rail.frame.origin.y < -100 && adapter.lens.bounds.size.height>40,@"upward drag can extend beyond the dock and grow the capsule");
+        [adapter endTrackingAt:CGPointMake(20,-500) cancelled:YES];
         nativeHost.frame=CGRectMake(0,700,393,80);[nativeHost setNeedsLayout];[nativeHost layoutIfNeeded];Check(fabs(nativeHost.frame.origin.x-18)<1,@"dock persists after host relayout");
         Check(fabs(TGRubber(48,6,48)-3)<.01 && TGNearest(999,350,5)==4,@"reference rubber resistance and nearest-item clamp");
         [adapter restore];Check(CGRectEqualToRect(nativeHost.frame,savedFrame),@"original host geometry restored");
         for(UIView *b in five) Check(b.alpha==1 && !b.hidden,@"original visibility restored");
         [nativeHost removeFromSuperview];[passed addObject:@"reference drag, cancellation, all five actions, host relayout and restoration"];
+        UIViewController *modal=[UIViewController new];[self.window.rootViewController presentViewController:modal animated:NO completion:nil];
+        Check(TGProtectedScreenVisible(self.window),@"modal login and search routes suspend dock customization");
+        [self.window.rootViewController dismissViewControllerAnimated:NO completion:nil];[passed addObject:@"login and search modal isolation"];
         UIButton *counter=[UIButton buttonWithType:UIButtonTypeSystem];counter.frame=CGRectMake(0,0,52,96);[counter setImage:[UIImage systemImageNamed:@"heart"] forState:UIControlStateNormal];[counter setTitle:@"1234567" forState:UIControlStateNormal];[counter layoutIfNeeded];
         [glass beginPass];[glass applyToView:counter category:@"videoControls"];[glass endPass];
         UIVisualEffectView *small=nil;for(UIView *v in counter.subviews) if([v isKindOfClass:UIVisualEffectView.class]) small=(id)v;

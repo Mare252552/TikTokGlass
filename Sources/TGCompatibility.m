@@ -41,6 +41,25 @@ NSArray<UIView *> *TGTabButtons(UIView *view) {
 static BOOL ContainsAny(NSString *s, NSArray<NSString *> *tokens) {
     for (NSString *token in tokens) if ([s containsString:token]) return YES; return NO;
 }
+BOOL TGProtectedScreenVisible(UIWindow *window) {
+    UIViewController *controller=window.rootViewController;
+    // Any app modal is outside the dock's scope, including login providers and search sheets.
+    if(controller.presentedViewController &&
+       ![NSStringFromClass(controller.presentedViewController.class) hasPrefix:@"TG"]) return YES;
+    NSMutableArray<UIView *> *queue=[NSMutableArray arrayWithObject:window];
+    for(NSUInteger index=0;index<queue.count && index<1800;index++){
+        UIView *view=queue[index];
+        if(view.hidden || view.alpha<.05 || TGIsOwnedView(view))continue;
+        NSString *name=NSStringFromClass(view.class).lowercaseString;
+        if(ContainsAny(name,@[@"login",@"signin",@"signup",@"passport",@"oauth",@"authentication"]))return YES;
+        if([view isKindOfClass:UITextField.class] && ((UITextField *)view).isFirstResponder)return YES;
+        UIResponder *responder=view.nextResponder;
+        if([responder isKindOfClass:UIViewController.class] &&
+           ContainsAny(NSStringFromClass(responder.class).lowercaseString,@[@"login",@"signin",@"signup",@"passport",@"oauth",@"authentication",@"search"]))return YES;
+        if(![view isKindOfClass:UIVisualEffectView.class] && queue.count<2000)[queue addObjectsFromArray:view.subviews];
+    }
+    return NO;
+}
 NSString *TGCategory(UIView *view) {
     if (TGIsOwnedView(view) || [view isKindOfClass:UIVisualEffectView.class]) return nil;
     // Runtime semantic discovery: these are tokens, NOT asserted TikTok class names.
@@ -85,7 +104,7 @@ void TGRecord(UIView *view, NSString *category) {
     if (!observed[key] && observed.count<100) { observed[key]=@1; NSLog(@"[TikTokGlass] matched %@",key); }
 }
 NSString *TGDiagnosticReport(void) {
-    NSMutableString *s=[NSMutableString stringWithFormat:@"TikTokGlass 2.4.0\nTikTok: %@\niOS: %@\nNative glass API: %@\nTTKTabBar class: %@\nReduce Transparency: %@\nReduce Motion: %@\n47.9.0 device validation: NOT PERFORMED\nObserved class/category matches (Debug Mode only):\n",
+    NSMutableString *s=[NSMutableString stringWithFormat:@"TikTokGlass 2.5.0\nTikTok: %@\niOS: %@\nNative glass API: %@\nTTKTabBar class: %@\nReduce Transparency: %@\nReduce Motion: %@\n47.9.0 device validation: NOT PERFORMED\nObserved class/category matches (Debug Mode only):\n",
       [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"unknown",
       UIDevice.currentDevice.systemVersion,TGHasGlassAPI()?@"available":@"unavailable",
       NSClassFromString(@"TTKTabBar")?@"present":@"absent",UIAccessibilityIsReduceTransparencyEnabled()?@"yes":@"no",UIAccessibilityIsReduceMotionEnabled()?@"yes":@"no"];
